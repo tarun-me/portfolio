@@ -182,6 +182,11 @@ export default function App() {
           0
         );
         tl.to(
+          '.hero-portrait-feather',
+          { opacity: 0, ease: 'power2.out', duration: 0.28 },
+          0.04
+        );
+        tl.to(
           '.nav-brand-label',
           { opacity: 0, ease: 'power2.out', duration: 0.18 },
           0.04
@@ -792,6 +797,21 @@ export default function App() {
         reducedMotion={reducedMotion}
         morphProgressRef={morphProgressRef}
       />
+
+      {/* Light-Mode-only Warm Paper radial grid feather strictly behind PhotoDots (z-2) */}
+      <div
+        aria-hidden="true"
+        className="hero-portrait-feather pointer-events-none fixed inset-0 z-[2]"
+      >
+        <div
+          className="h-full w-full transition-opacity duration-300"
+          style={{
+            opacity: isLightMode ? 1 : 0,
+            background:
+              'radial-gradient(ellipse 30vh 38vh at 50% 41vh, rgba(245, 244, 240, 0.85) 0%, rgba(245, 244, 240, 0.48) 48%, rgba(245, 244, 240, 0.12) 78%, transparent 100%)',
+          }}
+        />
+      </div>
 
       {/* Fixed full-screen transparent Three.js Canvas (z-10, above CloudCursor) */}
       <div className="fixed inset-0 z-10 h-screen w-screen">

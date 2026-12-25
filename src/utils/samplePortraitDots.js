@@ -46,6 +46,7 @@ export function sampleImageToParticles(
         const { data } = ctx.getImageData(0, 0, gridSize, gridSize);
         const validPixels = [];
         const tmpColor = new THREE.Color();
+        const tmpRawColor = new THREE.Color();
 
         for (let y = 0; y < gridSize; y++) {
           for (let x = 0; x < gridSize; x++) {
@@ -69,6 +70,7 @@ export function sampleImageToParticles(
             const boostedB = Math.min(1, (b / 255) * brightnessBoost + darkLift);
 
             tmpColor.setRGB(boostedR, boostedG, boostedB, THREE.SRGBColorSpace);
+            tmpRawColor.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
 
             validPixels.push({
               x: nx * worldHeight,
@@ -77,6 +79,10 @@ export function sampleImageToParticles(
               r: tmpColor.r,
               g: tmpColor.g,
               b: tmpColor.b,
+              rawR: tmpRawColor.r,
+              rawG: tmpRawColor.g,
+              rawB: tmpRawColor.b,
+              lum: luminance,
             });
           }
         }
@@ -91,6 +97,8 @@ export function sampleImageToParticles(
         const basePositions = new Float32Array(count * 3);
         const colors = new Float32Array(count * 3);
         const baseColors = new Float32Array(count * 3);
+        const rawColors = new Float32Array(count * 3);
+        const luminances = new Float32Array(count);
         const swirlSeeds = new Float32Array(count * 3);
 
         for (let i = 0; i < count; i++) {
@@ -112,6 +120,12 @@ export function sampleImageToParticles(
           baseColors[i3 + 1] = p.g;
           baseColors[i3 + 2] = p.b;
 
+          rawColors[i3] = p.rawR;
+          rawColors[i3 + 1] = p.rawG;
+          rawColors[i3 + 2] = p.rawB;
+
+          luminances[i] = p.lum;
+
           // Deterministic swirl scatter offsets for Stage 2 ember morph transition
           const hash1 = Math.sin(i * 12.9898 + p.x * 78.233) * 43758.5453;
           const hash2 = Math.sin(i * 39.346 + p.y * 11.135) * 24634.6345;
@@ -127,6 +141,8 @@ export function sampleImageToParticles(
           basePositions,
           colors,
           baseColors,
+          rawColors,
+          luminances,
           swirlSeeds,
           count,
         });
@@ -152,6 +168,8 @@ export function createFallbackParticles(count = 2400) {
   const basePositions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const baseColors = new Float32Array(count * 3);
+  const rawColors = new Float32Array(count * 3);
+  const luminances = new Float32Array(count);
   const swirlSeeds = new Float32Array(count * 3);
   const tmpColor = new THREE.Color();
 
@@ -174,7 +192,10 @@ export function createFallbackParticles(count = 2400) {
     basePositions[i3 + 2] = z;
 
     const glow = 0.45 + (1 - t) * 0.55;
-    tmpColor.setRGB(glow, 0.12 * glow, 0.14 * glow, THREE.SRGBColorSpace);
+    const sr = glow;
+    const sg = 0.12 * glow;
+    const sb = 0.14 * glow;
+    tmpColor.setRGB(sr, sg, sb, THREE.SRGBColorSpace);
     colors[i3] = tmpColor.r;
     colors[i3 + 1] = tmpColor.g;
     colors[i3 + 2] = tmpColor.b;
@@ -183,10 +204,16 @@ export function createFallbackParticles(count = 2400) {
     baseColors[i3 + 1] = tmpColor.g;
     baseColors[i3 + 2] = tmpColor.b;
 
+    rawColors[i3] = tmpColor.r;
+    rawColors[i3 + 1] = tmpColor.g;
+    rawColors[i3 + 2] = tmpColor.b;
+
+    luminances[i] = 0.299 * sr + 0.587 * sg + 0.114 * sb;
+
     swirlSeeds[i3] = angle;
     swirlSeeds[i3 + 1] = 0.4 + t * 0.5;
     swirlSeeds[i3 + 2] = (t - 0.5) * 1.2;
   }
 
-  return { positions, basePositions, colors, baseColors, swirlSeeds, count };
+  return { positions, basePositions, colors, baseColors, rawColors, luminances, swirlSeeds, count };
 }

@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { createCircleTexture } from '../utils/createCircleTexture';
@@ -21,6 +21,8 @@ const MAGNET_PHYSICS = {
 
 // Linear RGB approximation of Industrial Orange (#FF4D00)
 const ACCENT_COLOR = new THREE.Color('#FF4D00');
+// Deep Signal Orange for Light Mode magnet accent (#E64500)
+const LIGHT_ACCENT_COLOR = new THREE.Color('#E64500');
 
 /**
  * Renders the portrait as an interactive 3D particle cloud with tight swept-segment
@@ -90,6 +92,13 @@ const PhotoDots = memo(function PhotoDots({
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(particleData.positions, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(particleData.colors, 3));
+    geo.setAttribute('aRestPos', new THREE.BufferAttribute(particleData.basePositions, 3));
+    if (particleData.luminances) {
+      geo.setAttribute('aLuminance', new THREE.BufferAttribute(particleData.luminances, 1));
+    }
+    if (particleData.rawColors) {
+      geo.setAttribute('aRawColor', new THREE.BufferAttribute(particleData.rawColors, 3));
+    }
     geo.computeBoundingSphere();
 
     return {
@@ -97,6 +106,112 @@ const PhotoDots = memo(function PhotoDots({
       velocities: new Float32Array(particleData.count * 3),
     };
   }, [particleData]);
+
+  useEffect(() => () => geometry?.dispose(), [geometry]);
+
+  const shaderUniforms = useMemo(
+    () => ({
+      uIsLight: { value: isLightMode ? 1 : 0 },
+      uMorph: { value: 0 },
+      uLightAccent: { value: LIGHT_ACCENT_COLOR },
+    }),
+    // Stable uniform refs so theme toggles never recompile shaders
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  useEffect(() => {
+    shaderUniforms.uIsLight.value = isLightMode ? 1 : 0;
+  }, [isLightMode, shaderUniforms]);
+
+  const handleBeforeCompile = useCallback(
+    (shader) => {
+      shader.uniforms.uIsLight = shaderUniforms.uIsLight;
+      shader.uniforms.uMorph = shaderUniforms.uMorph;
+      shader.uniforms.uLightAccent = shaderUniforms.uLightAccent;
+
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          attribute vec3 aRestPos;
+          attribute float aLuminance;
+          attribute vec3 aRawColor;
+          uniform float uIsLight;
+          uniform float uMorph;
+          uniform vec3 uLightAccent;
+          varying float vLightAlpha;`
+        )
+        .replace(
+          '#include <color_vertex>',
+          `#include <color_vertex>
+          vLightAlpha = 1.0;
+          if (uIsLight > 0.5) {
+            float portraitWeight = 1.0 - smoothstep(0.05, 0.45, uMorph);
+            float lum = clamp(aLuminance, 0.0, 1.0);
+
+            // Skip/fade brightest highlights so Warm Paper (#F5F4F0) acts as natural highlights
+            float highlightFade = 1.0 - smoothstep(0.64, 0.84, lum);
+            float shadowWeight = 1.0 - smoothstep(0.06, 0.50, lum);
+
+            // Boost contrast and darken midtones/shadows ~30% in perceptual sRGB space
+            float lumContrast = clamp((lum - 0.46) * 1.32 + 0.46, 0.0, 1.0);
+            float lumDark = lumContrast * 0.68;
+
+            vec3 rawSrgb = pow(max(aRawColor, vec3(0.0001)), vec3(1.0 / 2.2));
+            vec3 exposedSrgb = rawSrgb * (lumDark / max(lum, 0.04));
+
+            // Map shadows toward crisp warm charcoal ink (#18181B / #27272A) while keeping subtle hue
+            vec3 inkAnchor = vec3(0.094, 0.094, 0.106);
+            vec3 charcoalMid = vec3(lumDark * 0.99, lumDark * 0.985, lumDark * 0.955);
+            vec3 inkNeutral = mix(inkAnchor, charcoalMid, smoothstep(0.04, 0.38, lumDark));
+
+            float colorKeep = mix(0.16, 0.44, smoothstep(0.08, 0.45, lum));
+            vec3 inkSrgb = clamp(mix(inkNeutral, exposedSrgb, colorKeep), 0.0, 1.0);
+            vec3 inkLinear = pow(inkSrgb, vec3(2.2));
+
+            // Subtle Deep Signal Orange (#E64500) tint shift on cursor-repelled dots
+            float disp = length(position - aRestPos);
+            float repelMask = 1.0 - smoothstep(0.0, 0.15, uMorph);
+            float dispTint = smoothstep(0.005, 0.055, disp) * repelMask;
+            inkLinear = mix(inkLinear, uLightAccent, dispTint * 0.58);
+
+            vColor.rgb = mix(vColor.rgb, inkLinear, portraitWeight);
+            float targetAlpha = mix(0.88, 1.0, shadowWeight) * highlightFade;
+            vLightAlpha = mix(1.0, targetAlpha, portraitWeight);
+          }`
+        )
+        .replace(
+          'gl_PointSize = size;',
+          `gl_PointSize = size;
+          if (uIsLight > 0.5) {
+            float hlLum = clamp(aLuminance, 0.0, 1.0);
+            float hlWeight = 1.0 - smoothstep(0.05, 0.45, uMorph);
+            float hlShadow = 1.0 - smoothstep(0.06, 0.50, hlLum);
+            float hlShrink = smoothstep(0.62, 0.84, hlLum);
+            float hlSizeMul = mix(0.92, 1.38, hlShadow) * mix(1.0, 0.55, hlShrink);
+            gl_PointSize *= mix(1.0, hlSizeMul, hlWeight);
+          }`
+        );
+
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          uniform float uIsLight;
+          varying float vLightAlpha;`
+        )
+        .replace(
+          '#include <alphatest_fragment>',
+          `if (uIsLight > 0.5) {
+            if (vLightAlpha <= 0.01) discard;
+            diffuseColor.a *= vLightAlpha;
+          }
+          #include <alphatest_fragment>`
+        );
+    },
+    [shaderUniforms]
+  );
 
   useEffect(() => () => geometry?.dispose(), [geometry]);
 
@@ -139,6 +254,8 @@ const PhotoDots = memo(function PhotoDots({
     if (!particleData || !geometry || !velocities) return;
 
     const morphProgress = THREE.MathUtils.clamp(morphProgressRef?.current ?? 0, 0, 1);
+    shaderUniforms.uIsLight.value = isLightMode ? 1 : 0;
+    shaderUniforms.uMorph.value = morphProgress;
     const hasTarget = Boolean(
       morphTargetData?.positions && morphTargetData.positions.length >= particleData.count * 3
     );
@@ -431,6 +548,8 @@ const PhotoDots = memo(function PhotoDots({
         opacity={1}
         sizeAttenuation
         depthWrite
+        onBeforeCompile={handleBeforeCompile}
+        customProgramCacheKey={() => 'photo-dots-halftone-v1'}
       />
     </points>
   );
