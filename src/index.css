@@ -1,0 +1,564 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --bg-page: #0A0A0C;
+  --text-primary: #F4F4F5;
+  --text-secondary: #A1A1AA;
+  --text-muted: #9A9AA3;
+  --accent: #FF4D00;
+  --accent-soft: #FF7840;
+  --glass-surface-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(16, 16, 20, 0.82) 100%);
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --glass-highlight: rgba(255, 255, 255, 0.18);
+  --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+  --glass-btn-bg: rgba(255, 255, 255, 0.06);
+  --glass-btn-hover: rgba(255, 255, 255, 0.1);
+  --glass-btn-border: rgba(255, 255, 255, 0.15);
+  --glass-btn-text: #F4F4F5;
+  --glass-accent-bg: rgba(255, 77, 0, 0.18);
+  --glass-accent-hover: rgba(255, 77, 0, 0.28);
+  --glass-accent-border: rgba(255, 77, 0, 0.5);
+  --glass-accent-text: #FFE8DC;
+  --chip-bg: rgba(255, 255, 255, 0.045);
+  --chip-border: rgba(255, 255, 255, 0.1);
+  --chip-text: #d4d4d8;
+  --input-bg: rgba(10, 10, 12, 0.8);
+  --input-border: rgba(255, 255, 255, 0.12);
+  --modal-backdrop: rgba(0, 0, 0, 0.74);
+  --title-stroke: #FF4D00;
+  --title-shadow: 0 0 14px rgba(255, 77, 0, 0.4), 0 0 34px rgba(255, 77, 0, 0.18);
+  --section-heading-shadow: 0 0 18px rgba(255, 77, 0, 0.22), 0 1px 0 rgba(255, 77, 0, 0.3);
+  --hairline: rgba(255, 255, 255, 0.10);
+}
+
+[data-theme="light"] {
+  --bg-page: #F5F4F0;
+  --text-primary: #111113;
+  --text-secondary: #3f3f46;
+  --text-muted: #52525B;
+  --accent: #E64500;
+  --accent-soft: #CC3D00;
+  --glass-surface-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.58) 100%);
+  --glass-border: rgba(17, 17, 19, 0.1);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 12px 32px rgba(17, 17, 19, 0.08);
+  --glass-btn-bg: rgba(255, 255, 255, 0.68);
+  --glass-btn-hover: rgba(255, 255, 255, 0.9);
+  --glass-btn-border: rgba(17, 17, 19, 0.14);
+  --glass-btn-text: #111113;
+  --glass-accent-bg: rgba(230, 69, 0, 0.14);
+  --glass-accent-hover: rgba(230, 69, 0, 0.22);
+  --glass-accent-border: rgba(230, 69, 0, 0.46);
+  --glass-accent-text: #B83500;
+  --chip-bg: rgba(17, 17, 19, 0.05);
+  --chip-border: rgba(17, 17, 19, 0.1);
+  --chip-text: #27272a;
+  --input-bg: rgba(255, 255, 255, 0.85);
+  --input-border: rgba(17, 17, 19, 0.14);
+  --modal-backdrop: rgba(17, 17, 19, 0.38);
+  --title-stroke: #E64500;
+  --title-shadow: 0 2px 14px rgba(230, 69, 0, 0.16);
+  --section-heading-shadow: 0 1px 0 rgba(230, 69, 0, 0.18);
+  --hairline: rgba(17, 17, 19, 0.12);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-height: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+    transition: background-color 360ms ease, color 300ms ease;
+  }
+}
+
+.font-editorial {
+  font-family: "Cinzel", Georgia, "Times New Roman", serif;
+}
+
+.font-sharp {
+  font-family: "Archivo", system-ui, -apple-system, sans-serif;
+}
+
+.font-display {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+.font-mono-cue {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.theme-text-primary {
+  color: var(--text-primary);
+}
+
+.theme-text-secondary {
+  color: var(--text-secondary);
+}
+
+.theme-text-muted {
+  color: var(--text-muted);
+}
+
+.theme-text-accent {
+  color: var(--accent-soft);
+}
+
+.theme-chip {
+  background-color: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  color: var(--chip-text);
+  transition: background-color 280ms ease, border-color 280ms ease, color 280ms ease;
+}
+
+.theme-input {
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--text-primary);
+  transition: background-color 240ms ease, border-color 200ms ease, color 240ms ease;
+}
+
+.theme-input::placeholder {
+  color: var(--text-muted);
+}
+
+.theme-input:focus {
+  border-color: var(--accent);
+}
+
+/* Cinzel editorial hero & section accents */
+.hero-title-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.45px var(--title-stroke);
+  text-shadow: var(--title-shadow);
+  transition: -webkit-text-stroke-color 300ms ease, text-shadow 300ms ease;
+}
+
+[data-theme="light"] .hero-title-outline {
+  color: rgba(230, 69, 0, 0.12);
+}
+
+.section-heading-accent {
+  color: var(--text-primary);
+  text-shadow: var(--section-heading-shadow);
+}
+
+.accent-rule-glow {
+  box-shadow: 0 0 12px var(--accent);
+}
+
+/* Subtle dark-mode film grain (inline SVG turbulence data URI) */
+.ambient-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Real frosted glass surfaces & buttons adapted for Dark & Light modes */
+.glass-surface {
+  background: var(--glass-surface-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--glass-shadow);
+  transition: background 320ms ease, border-color 300ms ease, box-shadow 300ms ease;
+}
+
+.glass-btn,
+.glass-btn-accent,
+.glass-icon-btn {
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    color 180ms ease-out,
+    box-shadow 180ms ease-out,
+    transform 140ms ease-out;
+}
+
+.glass-btn,
+.glass-icon-btn {
+  background: var(--glass-btn-bg);
+  border: 1px solid var(--glass-btn-border);
+  color: var(--glass-btn-text);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 4px 16px rgba(0, 0, 0, 0.14);
+}
+
+.glass-btn::after,
+.glass-btn-accent::after,
+.glass-icon-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.18) 50%,
+    transparent 80%
+  );
+  transform: translateX(-115%);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.glass-btn:hover::after,
+.glass-btn-accent:hover::after,
+.glass-icon-btn:hover::after {
+  transform: translateX(115%);
+}
+
+.glass-btn:hover,
+.glass-icon-btn:hover {
+  background: var(--glass-btn-hover);
+  border-color: var(--glass-accent-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 6px 20px rgba(255, 77, 0, 0.16);
+}
+
+.glass-btn-accent {
+  background: var(--glass-accent-bg);
+  border: 1px solid var(--glass-accent-border);
+  color: var(--glass-accent-text);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 4px 18px rgba(255, 77, 0, 0.16);
+}
+
+.glass-btn-accent:hover {
+  background: var(--glass-accent-hover);
+  border-color: var(--accent);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 6px 24px rgba(255, 77, 0, 0.24);
+}
+
+.glass-btn:active,
+.glass-btn-accent:active,
+.glass-icon-btn:active {
+  transform: scale(0.97);
+}
+
+@keyframes stFlicker {
+  0%,
+  92%,
+  96%,
+  100% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 0.74;
+  }
+  95% {
+    opacity: 0.94;
+  }
+  97% {
+    opacity: 0.8;
+  }
+}
+
+.animate-st-flicker {
+  animation: stFlicker 7.5s ease-in-out infinite;
+}
+
+@keyframes pulseSlow {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: translateY(0px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(4px);
+  }
+}
+
+.animate-cue {
+  animation: pulseSlow 2.6s ease-in-out infinite;
+}
+
+/* Editorial Index Skills & Open Projects rows (GPU-composited hover + sibling focus dim) */
+.skill-row,
+.project-row {
+  transition: opacity 220ms ease-out;
+}
+
+.skill-row-content,
+.project-row-content {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skill-index,
+.project-index {
+  transition: color 200ms ease-out;
+}
+
+.skill-hairline,
+.project-hairline {
+  background-color: var(--hairline);
+  transform-origin: left center;
+}
+
+.skill-hairline-accent,
+.project-hairline-accent {
+  background-color: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project-expand-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project-expand-grid[data-expanded="true"] {
+  grid-template-rows: 1fr;
+}
+
+.project-expand-inner {
+  overflow: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .skills-index:has(.skill-row:hover) .skill-row:not(:hover),
+  .projects-index:has(.project-row:hover) .project-row:not(:hover) {
+    opacity: 0.35;
+  }
+  .skill-row:hover .skill-row-content,
+  .project-row:hover .project-row-content {
+    transform: translateX(10px);
+  }
+  .skill-row:hover .skill-hairline-accent,
+  .project-row:hover .project-hairline-accent {
+    transform: scaleX(1);
+  }
+  .skill-row:hover .skill-index,
+  .project-row:hover .project-index {
+    color: var(--accent);
+  }
+}
+
+/* Subtle internal liquid-vein shimmer when VenomSymbiote submerges into a host */
+@keyframes venomVeinSweep {
+  0% {
+    background-position: -120% 0%;
+  }
+  100% {
+    background-position: 220% 0%;
+  }
+}
+
+.venom-host-shimmer {
+  background-image: linear-gradient(
+    112deg,
+    transparent 18%,
+    rgba(255, 255, 255, 0.14) 44%,
+    rgba(255, 77, 0, 0.22) 50%,
+    rgba(255, 255, 255, 0.12) 56%,
+    transparent 82%
+  );
+  background-size: 220% 100%;
+  box-shadow: inset 0 -1px 0 rgba(255, 77, 0, 0.32);
+  animation: venomVeinSweep 2.4s ease-in-out infinite;
+}
+
+[data-theme="light"] .venom-host-shimmer {
+  background-image: linear-gradient(
+    112deg,
+    transparent 18%,
+    rgba(17, 17, 19, 0.1) 44%,
+    rgba(230, 69, 0, 0.18) 50%,
+    rgba(17, 17, 19, 0.08) 56%,
+    transparent 82%
+  );
+  box-shadow: inset 0 -1px 0 rgba(230, 69, 0, 0.34);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cue,
+  .venom-host-shimmer {
+    animation: none;
+  }
+  .glass-btn::after,
+  .glass-btn-accent::after,
+  .glass-icon-btn::after {
+    display: none;
+  }
+  .skill-row,
+  .skill-row-content,
+  .skill-hairline-accent,
+  .skill-index,
+  .project-row,
+  .project-row-content,
+  .project-hairline-accent,
+  .project-index,
+  .project-expand-grid {
+    transition: none;
+  }
+}
+
+/* Venom Symbiote glossy pitch-black takeover styles */
+@keyframes venomOilSweep {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes venomWordShiver {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.012);
+  }
+}
+
+[data-venom-word="true"] {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 280ms ease-out,
+    color 260ms ease-out,
+    -webkit-text-stroke-color 260ms ease-out;
+}
+
+.venom-word-infected {
+  opacity: 1 !important;
+  color: #050507 !important;
+  -webkit-text-fill-color: transparent !important;
+  background-color: #050507 !important;
+  background-image: linear-gradient(
+    108deg,
+    #040406 0%,
+    #050507 34%,
+    #252b38 44%,
+    rgba(248, 250, 252, 0.96) 50%,
+    #252b38 56%,
+    #050507 66%,
+    #040406 100%
+  ) !important;
+  background-size: 200% 100% !important;
+  background-repeat: repeat-x !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 1.1px rgba(226, 232, 240, 0.78) !important;
+  text-shadow: none !important;
+  filter: drop-shadow(0 0 6px rgba(226, 232, 240, 0.26))
+    drop-shadow(0 3px 9px rgba(0, 0, 0, 0.92));
+  animation:
+    venomOilSweep 1.9s linear infinite,
+    venomWordShiver 2.6s ease-in-out infinite;
+}
+
+.venom-word-infected .about-char {
+  display: inline !important;
+  opacity: 1 !important;
+  color: inherit !important;
+  -webkit-text-fill-color: inherit !important;
+  background: none !important;
+  -webkit-text-stroke: inherit !important;
+  text-shadow: none !important;
+}
+
+[data-theme="light"] .venom-word-infected {
+  -webkit-text-stroke: 0.45px rgba(10, 12, 18, 0.55) !important;
+  filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.55))
+    drop-shadow(0 3px 7px rgba(0, 0, 0, 0.34));
+}
+
+.venom-surface-infected {
+  background-color: #050507 !important;
+  background-image: linear-gradient(
+    115deg,
+    rgba(4, 4, 6, 0.97) 0%,
+    rgba(8, 10, 14, 0.96) 34%,
+    rgba(52, 58, 72, 0.9) 46%,
+    rgba(241, 245, 249, 0.34) 50%,
+    rgba(52, 58, 72, 0.9) 54%,
+    rgba(8, 10, 14, 0.97) 66%,
+    rgba(4, 4, 6, 0.98) 100%
+  ) !important;
+  background-size: 200% 100% !important;
+  background-repeat: repeat-x !important;
+  border-color: rgba(255, 255, 255, 0.38) !important;
+  color: #f4f4f5 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.9),
+    0 10px 28px rgba(0, 0, 0, 0.65) !important;
+  animation: venomOilSweep 2.4s linear infinite !important;
+}
+
+.venom-surface-infected .theme-text-primary,
+.venom-surface-infected .theme-text-secondary,
+.venom-surface-infected .theme-text-muted {
+  color: #f4f4f5 !important;
+}
+
+.skill-row.venom-surface-infected,
+.project-row.venom-surface-infected {
+  border-radius: 8px;
+}
+
+@keyframes symbioteLedPulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 11px var(--accent), 0 0 3px #ffffff;
+  }
+  50% {
+    opacity: 0.45;
+    box-shadow: 0 0 4px var(--accent);
+  }
+}
+
+@keyframes symbioteLedBreathe {
+  0%,
+  100% {
+    opacity: 0.96;
+    box-shadow: 0 0 9px var(--accent);
+  }
+  50% {
+    opacity: 0.56;
+    box-shadow: 0 0 3px rgba(255, 77, 0, 0.4);
+  }
+}
+
+.symbiote-led-pulse {
+  animation: symbioteLedPulse 0.62s ease-in-out infinite;
+}
+
+.symbiote-led-breathe {
+  animation: symbioteLedBreathe 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .venom-word-infected,
+  .venom-word-infected .about-char,
+  .venom-surface-infected,
+  .symbiote-led-pulse,
+  .symbiote-led-breathe {
+    animation: none !important;
+    transition: none !important;
+  }
+}
