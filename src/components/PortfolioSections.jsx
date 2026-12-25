@@ -331,12 +331,12 @@ export default function PortfolioSections({
               className="hero-name-mover relative inline-grid overflow-visible whitespace-nowrap will-change-transform"
               style={{ transformOrigin: 'left top' }}
             >
-              <span
-                className="name-serif-layer font-editorial hero-title-outline col-start-1 row-start-1 block py-1 text-left text-2xl font-bold leading-[1.15] tracking-[0.1em] uppercase sm:text-5xl sm:tracking-[0.12em] md:text-6xl"
+              <h1
+                className="name-serif-layer font-editorial hero-title-outline col-start-1 row-start-1 m-0 block py-1 text-left text-2xl font-bold leading-[1.15] tracking-[0.1em] uppercase sm:text-5xl sm:tracking-[0.12em] md:text-6xl"
                 style={{ clipPath: 'inset(-12px 0% -12px 0%)' }}
               >
                 <VenomWords text={PORTFOLIO_CONFIG.name} />
-              </span>
+              </h1>
               <span
                 aria-hidden="true"
                 className="name-sharp-layer font-sharp theme-text-primary pointer-events-none col-start-1 row-start-1 block py-1 text-left text-2xl font-bold leading-[1.15] tracking-[0.1em] uppercase sm:text-5xl sm:tracking-[0.12em] md:text-6xl"
@@ -542,23 +542,25 @@ export default function PortfolioSections({
                 >
                   <div className="project-row-reveal will-change-transform">
                     <div className="project-row-content flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:py-7">
-                      <button
-                        type="button"
-                        onClick={() => toggleProjectExpand(project.id)}
-                        aria-expanded={isExpanded}
-                        className="flex min-w-0 flex-1 cursor-pointer items-baseline gap-4 text-left focus:outline-none sm:gap-6"
-                      >
-                        <span
-                          className={`project-index font-mono-cue w-6 shrink-0 text-xs font-medium tracking-[0.16em] ${
-                            isExpanded ? 'text-[var(--accent)]' : 'theme-text-muted'
-                          }`}
+                      <h3 className="m-0 flex min-w-0 flex-1">
+                        <button
+                          type="button"
+                          onClick={() => toggleProjectExpand(project.id)}
+                          aria-expanded={isExpanded}
+                          className="flex min-w-0 flex-1 cursor-pointer items-baseline gap-4 text-left focus:outline-none sm:gap-6"
                         >
-                          {project.id}
-                        </span>
-                        <span className="font-sharp theme-text-primary text-2xl font-bold tracking-[-0.025em] sm:text-3xl md:text-4xl">
-                          <VenomWords text={project.title} />
-                        </span>
-                      </button>
+                          <span
+                            className={`project-index font-mono-cue w-6 shrink-0 text-xs font-medium tracking-[0.16em] ${
+                              isExpanded ? 'text-[var(--accent)]' : 'theme-text-muted'
+                            }`}
+                          >
+                            {project.id}
+                          </span>
+                          <span className="font-sharp theme-text-primary text-2xl font-bold tracking-[-0.025em] sm:text-3xl md:text-4xl">
+                            <VenomWords text={project.title} />
+                          </span>
+                        </button>
+                      </h3>
 
                       <div className="flex shrink-0 items-center gap-3 pl-10 sm:gap-4 sm:pl-0">
                         <span className="font-sharp theme-text-secondary hidden text-[11px] font-semibold tracking-[0.16em] uppercase sm:inline sm:text-xs">
@@ -687,7 +689,7 @@ export default function PortfolioSections({
             href={PORTFOLIO_CONFIG.contact.github}
             target="_blank"
             rel="noreferrer"
-            aria-label="GitHub"
+            aria-label="Tarun Jangir on GitHub"
             title="GitHub"
             className="glass-icon-btn flex h-11 w-11 items-center justify-center rounded-xl"
           >
@@ -698,7 +700,7 @@ export default function PortfolioSections({
             href={PORTFOLIO_CONFIG.contact.instagram}
             target="_blank"
             rel="noreferrer"
-            aria-label="Instagram"
+            aria-label="Tarun Jangir on Instagram"
             title="Instagram"
             className="glass-icon-btn flex h-11 w-11 items-center justify-center rounded-xl"
           >
