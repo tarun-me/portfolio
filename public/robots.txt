@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://YOUR-CLOUDFLARE-URL.pages.dev/sitemap.xml
+Sitemap: https://tarun-jangir.pages.dev/sitemap.xml
